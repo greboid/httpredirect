@@ -17,7 +17,7 @@ var (
 	targetPath   = flag.String("targetpath", "", "Path to redirect to, if unset will use the requested path")
 	excludeQuery = flag.Bool("excludequery", false, "Ignore query params when redirecting")
 	httpRedirect = flag.Bool("httpredirect", false, "Redirect to http rather than https")
-	tempRedirect = flag.Bool("tempredirect", false, "Do a permanent redirect (308) rather than a temporary one (307)")
+	tempRedirect = flag.Bool("tempredirect", false, "Do a temporary redirect (307) rather than a permanent one (308)")
 	port         = flag.Int("port", 8080, "Port to listen on")
 )
 
@@ -45,9 +45,9 @@ func redirect(w http.ResponseWriter, req *http.Request) {
 	if !*excludeQuery && len(req.URL.RawQuery) > 0 {
 		target += "?" + req.URL.RawQuery
 	}
-	status := http.StatusTemporaryRedirect
+	status := http.StatusPermanentRedirect
 	if *tempRedirect {
-		status = http.StatusPermanentRedirect
+		status = http.StatusTemporaryRedirect
 	}
 	slog.Debug("Redirecting", "from", req.Host+req.URL.RequestURI(), "to", target, "status", status)
 	http.Redirect(w, req, target, status)
