@@ -19,6 +19,7 @@ jobs:
       - uses: actions/toolkit/go-test@master
   container:
     runs-on: alpine
+    needs: [test]
     steps:
       - uses: actions/toolkit/git-checkout@master
       - uses: actions/toolkit/docker-login@master
