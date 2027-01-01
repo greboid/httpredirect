@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"strings"
 
 	"github.com/csmith/envflag/v2"
 	"github.com/csmith/slogflags"
@@ -36,14 +37,27 @@ func redirect(w http.ResponseWriter, req *http.Request) {
 		target += *targetHost
 	}
 	// Check whether to redirect to a fixed path, or existing
-	if len(*targetPath) == 0 {
-		target += req.URL.Path
-	} else {
-		target += *targetPath
+	path := *targetPath
+	if path == "" {
+		path = req.URL.EscapedPath()
+	} else if !strings.HasPrefix(path, "/") {
+		path = "/" + path
 	}
+	path, fragment, hasFragment := strings.Cut(path, "#")
+	target += path
 	// Should we include the query parameters?
 	if !*excludeQuery && len(req.URL.RawQuery) > 0 {
-		target += "?" + req.URL.RawQuery
+		_, query, hasQuery := strings.Cut(path, "?")
+		switch {
+		case !hasQuery:
+			target += "?"
+		case query != "" && !strings.HasSuffix(query, "&"):
+			target += "&"
+		}
+		target += req.URL.RawQuery
+	}
+	if hasFragment {
+		target += "#" + fragment
 	}
 	status := http.StatusPermanentRedirect
 	if *tempRedirect {
